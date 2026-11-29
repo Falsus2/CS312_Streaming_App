@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from "react";
+import { Routes, Route } from "react-router-dom";
 import axios from "axios";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import TestFormSignIn from "./TestFormSignin";
@@ -9,6 +10,7 @@ import Footer from "./Footer";
 import Sidebar from "./Sidebar";
 import SearchMediaData from "./SearchMediaData";
 import LoadingSpinner from "./LoadingSpinner";
+import MediaDetails from "./MediaDetails"; 
 
 function App() {
 
@@ -59,33 +61,43 @@ function App() {
           <TestFormSignup startSession={checkSession}/> */}
           <NavigationBar searchClick={handleSearchClick} removeSearch={() => {setIsRenderSearch(false)}}/>
           
-          <div className="d-flex">
-            {(isRenderSearch) ?
-              (<SearchMediaData
-              title="Search Results"
-              movieArray={movieArray}
-              />) : (null)
-            }
-            
-            <MediaData
-              title="Popular Movies" 
-              endpoint="/api/movies/popular"
-            />
-            
-            <MediaData
-              title="Popular TV" 
-              endpoint="/api/tv/popular"
-            />
-            <MediaData
-              title="Trending Movies This Week!"
-              endpoint="/api/movies/trending"
-            />
+          <Routes>
+            <Route path="/" element={
+          
+              <div className="d-flex">
+                {(isRenderSearch) ?
+                  (<SearchMediaData
+                  title="Search Results"
+                  movieArray={movieArray}
+                  />) : (null)
+                }
+                
+                <MediaData
+                  title="Popular Movies" 
+                  endpoint="/api/movies/popular"
+                  mediaType="movie"
+                />
+                
+                <MediaData
+                  title="Popular TV" 
+                  endpoint="/api/tv/popular"
+                  mediaType="tv"
+                />
+                <MediaData
+                  title="Trending Movies"
+                  endpoint="/api/movies/trending"
+                  mediaType="movie"
+                />
 
-            <MediaData 
-              title="Trending TV This Week!"
-              endpoint="/api/tv/trending"
-            />
-          </div>
+                <MediaData 
+                  title="Trending TV"
+                  endpoint="/api/tv/trending"
+                  mediaType="tv"
+                />
+              </div>
+            } />
+              <Route path="/:mediaType/:id" element={<MediaDetails />} />
+            </Routes>
         </main>
         
         <Footer />
