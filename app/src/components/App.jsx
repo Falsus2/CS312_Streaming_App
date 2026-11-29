@@ -9,6 +9,7 @@ import Footer from "./Footer";
 import Sidebar from "./Sidebar";
 import SearchMediaData from "./SearchMediaData";
 import LoadingSpinner from "./LoadingSpinner";
+import SearchModal from "./SearchModal";
 
 function App() {
 
@@ -30,24 +31,34 @@ function App() {
   const [movieSearch, setMovieSearch] = useState();
   const [isRenderSearch, setIsRenderSearch] = useState(false);
   const [movieArray, setMovieArray] = useState([{}]);
+  const [searchModal, setSearchModal] = useState(false);
+  // async function handleSearchClick (event){
+  //   event.preventDefault();
 
-  async function handleSearchClick (event){
-    event.preventDefault();
 
-    setMovieSearch(event.target.searchInput.value);
-    try{
-      const response = await axios.get("/api/search", {
-          params: {
-            keyword: movieSearch
-          }
-      })
-      const result = response.data;
-      setMovieArray(result);
-      setIsRenderSearch(true);
-    }
-    catch (err){
-      console.log(err);
-    }
+  //   // setMovieSearch(event.target.searchInput.value);
+  //   // try{
+  //   //   const response = await axios.get("/api/search", {
+  //   //       params: {
+  //   //         keyword: movieSearch
+  //   //       }
+  //   //   })
+  //   //   const result = response.data;
+  //   //   setMovieArray(result);
+  //   //   setIsRenderSearch(true);
+  //   // }
+  //   // catch (err){
+  //   //   console.log(err);
+  //   // }
+  // }
+  
+  function handleModalOpen(e){
+    e.preventDefault();
+    setSearchModal(true)
+  }
+  function handleModalClose(e){
+    e.preventDefault();
+    setSearchModal(false)
   }
 
   return (
@@ -57,8 +68,10 @@ function App() {
         <main className = "flex-shrink-0">
           {/* <TestFormSignIn startSession={checkSession}/>
           <TestFormSignup startSession={checkSession}/> */}
-          <NavigationBar searchClick={handleSearchClick} removeSearch={() => {setIsRenderSearch(false)}}/>
+          <NavigationBar searchClick={handleModalOpen} removeSearch={() => {setIsRenderSearch(false)}}/>
           
+          <SearchModal modalState={searchModal} modalClose={handleModalClose} />
+
           <div className="d-flex">
             {(isRenderSearch) ?
               (<SearchMediaData

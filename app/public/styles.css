@@ -9,7 +9,7 @@ html {
 
 /* Bootstrap makes body have a white background for some reason */
 
-body {
+body{
     background-color: darkslategrey !important;
 }
 
@@ -40,4 +40,8 @@ body {
 
 .media-list{
     margin: 10px;
+}
+
+.close {
+    display: none;
 }

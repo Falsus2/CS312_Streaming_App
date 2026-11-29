@@ -1,0 +1,20 @@
+{
+  "name": "cs312_streaming_app",
+  "version": "1.0.0",
+  "description": "-- Group Project Members --",
+  "homepage": "https://github.com/Falsus2/CS312_Streaming_App#readme",
+  "bugs": {
+    "url": "https://github.com/Falsus2/CS312_Streaming_App/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Falsus2/CS312_Streaming_App.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
