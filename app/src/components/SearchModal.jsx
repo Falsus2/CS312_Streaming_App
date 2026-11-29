@@ -41,11 +41,7 @@ function SearchModal(props) {
         </Modal.Header>
         <Modal.Body>
             {movieArray.map((movie)=>{
-                {if(movie.media_type === "movie"){
-                    return(<SearchBox title={movie.title} dateReleased={movie.first_air_date} mediaType={movie.media_type} id={movie.id} linkClick={props.modalClose}/>)
-                }else{
-                    return(<SearchBox title={movie.name} dateReleased={movie.first_air_date} mediaType={movie.media_type} id={movie.id} linkClick={props.modalClose}/>)
-                }}
+                return(<SearchBox title={movie.title || movie.name} dateReleased={movie.first_air_date} mediaType={movie.media_type} id={movie.id} linkClick={props.modalClose}/>)
             })}
         </Modal.Body>
         <Modal.Footer>
