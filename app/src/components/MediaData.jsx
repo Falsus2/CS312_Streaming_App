@@ -2,7 +2,7 @@ import {useState, useEffect} from "react";
 import axios from "axios";
 import MediaList from "./MediaList";
 
-function MediaData({title, endpoint}) {
+function MediaData({title, endpoint, mediaType}) {
     const [mediaItems, setMediaItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -37,7 +37,7 @@ function MediaData({title, endpoint}) {
             ) : mediaItems.length === 0 ? (
                 <p>Media not found :/</p>
             ) : (
-                <MediaList mediaItems={mediaItems} />
+                <MediaList mediaItems={mediaItems} mediaType={mediaType}/>
             )}
         </section>
     );
