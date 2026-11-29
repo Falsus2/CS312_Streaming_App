@@ -1,6 +1,10 @@
 import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import axios from "axios";
+import Card from 'react-bootstrap/Card';
+import Container from 'react-bootstrap/Container';
+import Row from 'react-bootstrap/Row';
+import Col from 'react-bootstrap/Col';
 
 function MediaDetails() {
     
@@ -54,38 +58,49 @@ function MediaDetails() {
     
     return (
         <div>
-            <h2>{title}</h2>
-            <p>{releaseDate}</p>
-            <p>Genres: {genres || "N/A"}</p>
-            {mediaType === "movie" ? (
-                <p>Runtime: {hours}h {minutes}m </p>
-            ) : (
-                <p>Seasons: {media.number_of_seasons}</p>
-            )}
-            {media.poster_path && (
-                <img src={posterURL} alt={title} />
-            )}
-            <p>{media.overview}</p>
-            <p>Rating: {rating.toFixed(1)}</p>
-            
-            {mediaType === "movie" ? (
-                <p>Director: {directors.map(director => director.name).join(", ") || "N/A"}</p>
-            ) : (
-                <p>Creators: {creators.map(creator => creator.name).join(", ") || "N/A"}</p>
-            )}
-
-
-            <h3> Top Cast </h3>
-            {cast.map((actor) => (
-                <div key={actor.id}>
-                    {actor.profile_path && (
-                    <img src={`https://image.tmdb.org/t/p/w185${actor.profile_path}`} alt={title} />
+            <div className="imageContainer d-flex">
+                {media.poster_path && (
+                    <img src={posterURL} alt={title} />
+                )}
+            </div>
+            <h1 className="movieDetailTitle">{title}</h1>
+            <h2>{releaseDate}</h2>
+            <Card className="detailsCard">
+                <Card.Body>
+                    <p>{media.overview}</p>
+                    <p>Rating: {rating.toFixed(1)}</p>
+                    <p>Genres: {genres || "N/A"}</p>
+                    {mediaType === "movie" ? (
+                        <p>Runtime: {hours}h {minutes}m </p>
+                    ) : (
+                        <p>Seasons: {media.number_of_seasons}</p>
                     )}
-                    <p><strong>{actor.name}</strong></p>
-                    <p>{actor.character}</p>
-                </div>
-                 
-            ))}
+                    {mediaType === "movie" ? (
+                        <p>Director: {directors.map(director => director.name).join(", ") || "N/A"}</p>
+                    ) : (
+                        <p>Creators: {creators.map(creator => creator.name).join(", ") || "N/A"}</p>
+                    )}
+                </Card.Body>
+            </Card>
+            <h3> Top Cast: </h3>
+            <Container>
+                <Row className="g-4">
+                {cast.map((actor) => (
+                    <Col key={actor.id} className="" xl={3}>
+                        <Card style={{ width: '18rem' }} className="detailsCard">
+                            {actor.profile_path && (
+                                <Card.Img variant="top" src={`https://image.tmdb.org/t/p/w185${actor.profile_path}`} />
+                            )}
+                            <Card.Body>
+                                <p><strong>{actor.name}</strong></p>
+                                <p>{actor.character}</p>
+                            </Card.Body>
+                        </Card>
+                    </Col>
+                    
+                ))}
+                </Row>
+            </Container>
             
         </div>
     );
