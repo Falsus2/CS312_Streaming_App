@@ -1,6 +1,5 @@
 * {
     box-sizing: inherit;
-    color:beige !important; 
 }
 
 html {
@@ -11,6 +10,7 @@ html {
 
 body {
     background-color: darkslategrey !important;
+    color:beige !important; 
 }
 
 .flex-container{

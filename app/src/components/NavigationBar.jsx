@@ -32,7 +32,6 @@ function NavigationBar(props){
                         {/* <Button variant="outline-success" onClick={() => {
                             props.searchClick("yo");
                         }}> */}
-                        <input name="searchInput" type="search"></input>
                         <Button variant="outline-success" type="Submit">
                             Search</Button>
                     </Form>
