@@ -46,6 +46,7 @@ function reqAuth(req, res, next) {
 }
 
 // --------- Routes start here --------- //
+
 // TMDB Routes
 
 app.get("/api/movies/popular", async (req, res) => {
@@ -147,6 +148,35 @@ app.get("/api/search", async (req, res) => {
       message: "Failed to complete a search!"
     });
     console.error("Error searching for media.", error);
+  }
+});
+
+app.get("/api/details/:mediaType/:id", async (req, res) => {
+  const { mediaType, id } = req.params;
+
+  if (mediaType !== "movie" && mediaType !== "tv") {
+    return res.status(400).json({error: "Invalid Media Type!"});
+  }
+
+  // ID ONLY consists of digits!
+  if (!/^\d+$/.test(id)) {
+    return res.status(400).json({ error: "Invalid Media ID!"});
+  }
+
+  try {
+    const response = await axios.get(
+      `https://api.themoviedb.org/3/${mediaType}/${id}`,
+      {
+        params: {
+          api_key: process.env.TMDB_API_KEY,
+          append_to_response: "credits"
+        }
+      }
+    );
+    res.json(response.data);
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).json({ error: "Error fetching media details!"})
   }
 });
 
