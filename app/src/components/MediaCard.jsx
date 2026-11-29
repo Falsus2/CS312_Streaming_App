@@ -1,7 +1,8 @@
 import Button from 'react-bootstrap/Button';
 import Card from 'react-bootstrap/Card';
+import { Link } from 'react-router-dom'; // Navigate between pages without reloading the app
 
-function MediaCard({ media }) {
+function MediaCard({ media, mediaType }) {
     const title = media.title || media.name;
     const releaseYear = (media.release_date || media.first_air_date)?.slice(0,4) || "N/A";
     const rating = media.vote_average;
@@ -19,6 +20,7 @@ function MediaCard({ media }) {
 
     // );
    return (
+    // renders the See More button as a React Router Link
     <Card style={{ width: '18rem' }} className='mediaCard'>
       {media.poster_path && (
         <Card.Img variant="top" src={posterURL} alt={title} />
@@ -30,11 +32,11 @@ function MediaCard({ media }) {
         </Card.Text>
         <Card.Text>
           {rating.toFixed(1)}
-        </Card.Text>
-        <Button>See More</Button>
-      </Card.Body>
+        </Card.Text> 
+        <Button as={Link} to={`/${mediaType}/${media.id}`}>See More</Button>  
+      </Card.Body> 
     </Card>
   );
 }
 
-export default MediaCard;
+export default MediaCard; 
