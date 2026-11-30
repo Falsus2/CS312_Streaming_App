@@ -5,6 +5,8 @@ import Card from 'react-bootstrap/Card';
 import Container from 'react-bootstrap/Container';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
+import ReviewList from "./ReviewList";
+import ReviewModal from "./ReviewModal";
 
 function MediaDetails() {
     
@@ -19,7 +21,7 @@ function MediaDetails() {
             setLoading(true);
             setError(null);
 
-            try{
+            try {
                 const response = await axios.get(`/api/details/${mediaType}/${id}`)
                 setMedia(response.data);
             } catch (error) {
@@ -82,6 +84,11 @@ function MediaDetails() {
                     )}
                 </Card.Body>
             </Card>
+            <section>
+                <h3>Reviews</h3>
+                <ReviewModal />
+                <ReviewList />
+            </section>
             <h3> Top Cast: </h3>
             <Container>
                 <Row className="g-4">
@@ -97,11 +104,9 @@ function MediaDetails() {
                             </Card.Body>
                         </Card>
                     </Col>
-                    
                 ))}
                 </Row>
             </Container>
-            
         </div>
     );
 }

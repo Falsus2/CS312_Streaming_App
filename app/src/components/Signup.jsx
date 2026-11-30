@@ -1,9 +1,12 @@
-import React, { useState} from 'react'
+import React, { useState } from 'react'
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom'
+import ErrorPopup from './ErrorPopup';
 
-function TestFormSignup(props) {
+function Signup(props) {
   
-  const [errorMessage, setErrorMessage] = useState("");
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
   
   async function handleSubmit(e) {
     e.preventDefault();
@@ -22,8 +25,10 @@ function TestFormSignup(props) {
     
     if (response.data.success) {
       await props.startSession();
+      navigate("/");
     } else {
-      setErrorMessage(response.data.message);
+      setError(response.data.message);
+      console.log(response.data.message);
     }
   }
   
@@ -32,11 +37,8 @@ function TestFormSignup(props) {
       <div className="row py-lg-5">
         <div className="col-lg-6 col-md-8 mx-auto">
           <h1 className="fw-light">Create Account</h1>
-          {errorMessage && (
-            <div className="alert alert-danger alert-dismissible fade show p-1" role="alert">
-            {errorMessage}
-            <button type="button" className="btn-close p-2" data-bs-dismiss="alert" aria-label="Close" onClick={() => setErrorMessage("")}></button>
-            </div>
+          {error && (
+            <ErrorPopup error={error} close={() => setError("")}/>
           )}
           <form onSubmit={handleSubmit}>
             <label htmlFor="name">Name</label>
@@ -63,4 +65,4 @@ function TestFormSignup(props) {
   )
 }
 
-export default TestFormSignup
+export default Signup
