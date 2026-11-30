@@ -33,7 +33,7 @@ function MediaCard({ media, mediaType }) {
         <Card.Text>
           {rating.toFixed(1)}
         </Card.Text> 
-        <Button as={Link} to={`/${mediaType}/${media.id}`}>See More</Button>  
+        <Button variant="outline-success" as={Link} to={`/${mediaType}/${media.id}`}>See More</Button>  
       </Card.Body> 
     </Card>
   );

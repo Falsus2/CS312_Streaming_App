@@ -1,10 +1,14 @@
+* {
+    box-sizing: inherit;
+}
+
 html {
     background-color: aquamarine;
 }
 
 body {
     background-color: darkslategrey !important;
-    color: beige;
+    color: beige !important;
 }
 
 .flex-container{
@@ -30,8 +34,26 @@ body {
 
 .mediaCard{
     background-color: #363535;
+    color: beige !important;
+}
+
+.detailsCard{
+    background-color: #363535 !important;
+    color: beige !important;
+    font-size: 20px;
 }
 
 .media-list{
     margin: 10px;
+}
+
+.imageContainer{
+    background-color: #363535 !important;
+    padding: 1rem;
+    justify-content: center;
+    width: 30vw
+}
+
+.movieDetailTitle{
+    font-size: 72px;
 }
