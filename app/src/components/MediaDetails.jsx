@@ -1,6 +1,8 @@
 import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import axios from "axios";
+import ReviewList from "./ReviewList";
+import ReviewModal from "./ReviewModal";
 
 function MediaDetails() {
     
@@ -15,7 +17,7 @@ function MediaDetails() {
             setLoading(true);
             setError(null);
 
-            try{
+            try {
                 const response = await axios.get(`/api/details/${mediaType}/${id}`)
                 setMedia(response.data);
             } catch (error) {
@@ -74,6 +76,9 @@ function MediaDetails() {
                 <p>Creators: {creators.map(creator => creator.name).join(", ") || "N/A"}</p>
             )}
 
+            Reviews:
+            <ReviewList />
+            <ReviewModal />
 
             <h3> Top Cast </h3>
             {cast.map((actor) => (

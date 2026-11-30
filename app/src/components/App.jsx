@@ -1,9 +1,10 @@
 import React, {useEffect, useState} from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import axios from "axios";
 import 'bootstrap/dist/css/bootstrap.min.css';
-import TestFormSignIn from "./TestFormSignin";
-import TestFormSignup from "./TestFormSignup";
+import '../styles.css'
+import Login from "./Login";
+import Signup from "./Signup";
 import TestFormReview from "./TestFormReview";
 import MediaData from "./MediaData";
 import NavigationBar from "./NavigationBar";
@@ -16,13 +17,17 @@ import MediaDetails from "./MediaDetails";
 function App() {
 
   const [auth, setAuth] = useState({});
+  const [loading, setLoading] = useState(true);
   
   async function checkSession() {
     try {
       const response = await axios.get("/session");
-      setAuth(response.data);
+      setAuth(response.data.isAuthenticated);
     } catch (err) {
-      console.log(err)
+      console.log(err);
+      setAuth(false);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -53,14 +58,25 @@ function App() {
     }
   }
 
+  if (loading) {
+    return <LoadingSpinner />
+  }
+
+  if (!auth) {
+    return (
+      <Routes>
+        <Route path="/login" element={<Login startSession={checkSession} />} />
+        <Route path="/signup" element={<Signup startSession={checkSession} />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    );
+  }
+
   return (
     <div className="d-flex">
       <Sidebar />
       <div className = "d-flex flex-column min-vh-100 main">
         <main className = "flex-shrink-0">
-          {/* <TestFormSignIn startSession={checkSession}/> */}
-          {/* <TestFormSignup startSession={checkSession}/> */}
-          {/* <TestFormReview /> */}
           <NavigationBar searchClick={handleSearchClick} removeSearch={() => {setIsRenderSearch(false)}}/>
           
           <Routes>
