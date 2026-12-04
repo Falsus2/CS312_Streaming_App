@@ -15,51 +15,46 @@ function Signup(props) {
     const username = e.target.username.value;
     const password = e.target.password.value;
     const email = e.target.email.value;
-    
-    const response = await axios.post("/signup", {
-      name: name,
-      username: username,
-      password: password,
-      email: email
-    });
-    
-    if (response.data.success) {
+
+    try {
+      await axios.post("/api/signup", { name, username, password, email });
       await props.startSession();
       navigate("/");
-    } else {
-      setError(response.data.message);
-      console.log(response.data.message);
+    } catch (err) {
+      setError(err.response?.data.error || "An error occured.");
     }
   }
   
   return (
-    <section className="text-center container">
-      <div className="row py-lg-5">
-        <div className="col-lg-6 col-md-8 mx-auto">
-          <h1 className="fw-light">Create Account</h1>
-          {error && (
-            <ErrorPopup error={error} close={() => setError("")}/>
-          )}
-          <form onSubmit={handleSubmit}>
-            <label htmlFor="name">Name</label>
-            <input type="text" id="name" className="form-control" required />
-            <div className="row">
-              <div className="col">
-                <label htmlFor="username">Username</label>
-                <input type="text" id="username" className="form-control" required />
-              </div>
-              <div className="col">
-                <label htmlFor="password">Password</label>
-                <input type="password" id="password" className="form-control" required />
-              </div>
-              <div className="col">
-                <label htmlFor="email">Email</label>
-                <input type="text" id="email" className="form-control" required />
-              </div>
+    <section className="container-fluid min-vh-100 d-flex align-items-center justify-content-center text-center pl-0">
+      <div className="col-lg-4 col-md-8 mx-auto">
+        <h1 className="fw-light">Create Account</h1>
+        {error && (
+          <ErrorPopup error={error} close={() => setError("")}/>
+        )}
+        <form onSubmit={handleSubmit}>
+          <div className="row">
+            <div className="col">
+              <label htmlFor="name">Name</label>
+              <input type="text" id="name" className="form-control" required />
             </div>
-            <button type="submit" className="btn btn-primary mt-3">Create Account</button>
-          </form>
-        </div>
+            <div className="col">
+              <label htmlFor="email">Email</label>
+              <input type="text" id="email" className="form-control" required />
+            </div>
+          </div>
+          <div className="row">
+            <div className="col">
+              <label htmlFor="username">Username</label>
+              <input type="text" id="username" className="form-control" required />
+            </div>
+            <div className="col">
+              <label htmlFor="password">Password</label>
+              <input type="password" id="password" className="form-control" required />
+            </div>
+          </div>
+          <button type="submit" className="btn btn-primary mt-3">Create Account</button>
+        </form>
       </div>
     </section>
   )

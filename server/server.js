@@ -12,27 +12,25 @@ const app = express();
 const port = 5000;
 env.config();
 
-const db = new pg.Client({
+const db = new pg.Pool({
   user: "postgres",
   host: "localhost",
   database: "StreamingDB",
   password: process.env.DB_PASSWORD,
   port: 5432,
 });
-db.connect();
 
 app.use(
   session({
     secret: process.env.SESSION_SECRET,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
     cookie: {
       maxAge: 1000 * 60 * 60 * 24
     }
   })
 );
 
-app.use(bodyParser.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(passport.initialize());
 app.use(passport.session());
@@ -42,7 +40,7 @@ app.use(passport.session());
 function reqAuth(req, res, next) {
   if (req.isAuthenticated()) return next();
   res.status(401).json({
-    message: "Access denied."
+    error: "Access denied."
   });
   console.error("Access denied.")
 }
@@ -57,12 +55,12 @@ async function reqOwnership(req, res, next) {
     if (response.rows[0].reviewer_id !== req.user) {
       console.error("Access denied.");
       return res.status(403).json({
-        message: "Access denied."
+        error: "Access denied."
       });
     }
     next();
   } catch (err) {
-    next(err)
+    next(err);
   }
 }
 
@@ -82,11 +80,11 @@ app.get("/api/movies/popular", async (req, res) => {
     );
   const popularMovies = response.data;
   res.json(popularMovies);
-  } catch (error) {
+  } catch (err) {
     res.status(500).json({
-      message: "Failed to retrieve popular movies!"
+      error: "Failed to retrieve popular movies!"
     });
-    console.error("Error fetching popular movies.", error);
+    console.error("Error fetching popular movies.", err);
   }
 });
 
@@ -102,11 +100,11 @@ app.get("/api/tv/popular", async(req, res) => {
     );
     const popularTv = response.data;
     res.json(popularTv);
-  } catch (error) {
+  } catch (err) {
     res.status(500).json({
-      message: "Failed to retrieve popular TV shows!"
+      error: "Failed to retrieve popular TV shows!"
     });
-    console.error("Error fetching popular TV.", error);
+    console.error("Error fetching popular TV.", err);
   }
 });
 
@@ -122,11 +120,11 @@ app.get("/api/movies/trending", async (req, res) => {
     );
     const trendingMovies = response.data;
     res.json(trendingMovies);
-  } catch (error) {
+  } catch (err) {
     res.status(500).json({
-      message: "Failed to retrieve trending movies!"
+      error: "Failed to retrieve trending movies!"
     });
-    console.error("Error fetching trending movies.", error);
+    console.error("Error fetching trending movies.", err);
   }
 });
 
@@ -142,11 +140,11 @@ app.get("/api/tv/trending", async (req, res) => {
     );
     const trendingTv = response.data;
     res.json(trendingTv);
-  } catch (error) {
+  } catch (err) {
     res.status(500).json({
-      message: "Failed to retrieve trending TV!"
+      error: "Failed to retrieve trending TV!"
     });
-    console.error("Error fetching trending TV.", error);
+    console.error("Error fetching trending TV.", err);
   }
 });
 
@@ -164,11 +162,11 @@ app.get("/api/search", async (req, res) => {
     );
     const searchResults = response.data.results.filter(object => object.media_type !== "person");
     res.json(searchResults);
-  } catch (error) {
+  } catch (err) {
     res.status(500).json({
-      message: "Failed to complete a search!"
+      error: "Failed to complete a search!"
     });
-    console.error("Error searching for media.", error);
+    console.error("Error searching for media.", err);
   }
 });
 
@@ -176,7 +174,7 @@ app.get("/api/details/:mediaType/:id", async (req, res) => {
   const { mediaType, id } = req.params;
 
   if (mediaType !== "movie" && mediaType !== "tv") {
-    return res.status(400).json({error: "Invalid Media Type!"});
+    return res.status(400).json({ error: "Invalid Media Type!" });
   }
 
   // ID ONLY consists of digits!
@@ -195,15 +193,16 @@ app.get("/api/details/:mediaType/:id", async (req, res) => {
       }
     );
     res.json(response.data);
-  } catch (error) {
-    console.error(error.message);
-    res.status(500).json({ error: "Error fetching media details!"})
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: "Error fetching media details!"});
   }
 });
 
 // Review functionality
 
 app.post("/api/reviews", reqAuth, async (req, res) => {
+  // Create a review
   const { tmdb_id, media_type, rating, review } = req.body;
 
   try {
@@ -217,12 +216,13 @@ app.post("/api/reviews", reqAuth, async (req, res) => {
   } catch (err) {
     console.error("Error creating review.", err);
     res.status(500).json({
-      message: "Failed to create new review."
+      error: "Failed to create review."
     });
   }
 });
 
 app.patch("/api/reviews/:id", reqAuth, reqOwnership, async (req, res) => {
+  // Edit a review
   const id = req.params.id;
   const { rating, review } = req.body;
 
@@ -236,12 +236,13 @@ app.patch("/api/reviews/:id", reqAuth, reqOwnership, async (req, res) => {
   } catch(err) {
     console.error("Error editing review with id ", id, err);
     res.status(500).json({
-      message: "Failed to edit review."
+      error: "Failed to edit review."
     });
   }
 });
 
 app.delete("/api/reviews/:id", reqAuth, reqOwnership, async (req, res) => {
+  // Delete a review
   const id = req.params.id;
 
   try {
@@ -254,17 +255,18 @@ app.delete("/api/reviews/:id", reqAuth, reqOwnership, async (req, res) => {
   } catch (err) {
     console.error("Error deleting review with id ", id, err);
     res.status(500).json({
-      message: "Failed to delete review."
+      error: "Failed to delete review."
     });
   }
 });
 
 app.get("/api/reviews/:mediaType/:tmdbId", async (req, res) => {
+  // Get reviews for a given movie/show
   const { mediaType, tmdbId } = req.params;
 
-  if (!["movie", "tv"].includes(mediaType)) {
+  if (mediaType !== "movie" && mediaType !== "tv") {
     return res.status(400).json({
-      message: "Media type must be movie or tv."
+      error: "Media type must be movie or tv."
     });
   }
 
@@ -276,69 +278,76 @@ app.get("/api/reviews/:mediaType/:tmdbId", async (req, res) => {
   } catch (err) {
     console.error("Error fetching reviews.", err);
     res.status(500).json({
-      message: "Failed to fetch reviews."
+      error: "Failed to fetch reviews."
     });
   }
 });
 
 // Account functionality
 
-app.post("/signup", async (req, res) => {
-  const hashedPassword = await argon2.hash(req.body.password);
+app.post("/api/signup", async (req, res) => {
+  const { username, password, name, email } = req.body;
+  
   try {
-    await db.query("INSERT INTO users VALUES (($1), ($2), ($3), ($4))",
-      [req.body.username, hashedPassword, req.body.name, req.body.email]
+    const hashedPassword = await argon2.hash(password);
+
+    await db.query("INSERT INTO users VALUES ($1, $2, $3, $4)",
+      [username, hashedPassword, name, email]
     );
     console.log("Created new user.");
-    req.login(req.body.username, (err) => {
+
+    req.login(username, (err) => {
       if (err) {
         console.error(err);
-        res.json({
-          success: false,
-          message: "Error logging in to new user."
-        })
+        return res.status(500).json({
+          error: "Error logging in to new user."
+        });
       }
       res.json({
         success: true,
         message: "Created new user."
-      })
-    })
+      });
+    });
   } catch (err) {
-    console.error("Username already in use, please use a different one.");
-    res.json({
-      success: false,
-      message: "Username already in use, please use a different one."
-    })
+    // Error code for when the username is in use
+    if (err.code == "23505") {
+      console.error("Username already in use.");
+      return res.status(409).json({
+        error: "Username already in use."
+      });
+    }
+    console.error("Error creating new user.");
+    res.status(500).json({
+      error: "Error creating new user."
+    });
   }
 });
 
-app.post("/login", function(req, res, next) {
+app.post("/api/login", function(req, res, next) {
   passport.authenticate('local', function(err, user) {
-    if (err) { return next(err)}
+    if (err) { return next(err) }
     if (!user) { 
-      return res.json({
-        success: false,
-        message: "Username or password incorrect",
-      })
+      return res.status(401).json({
+        error: "Username or password incorrect."
+      });
     }
     req.login(user, (err) => {
       if (err) {
         console.error(err);
-        return res.json({
-          success: false,
-          message: "Error logging in."
-        })
+        return res.status(500).json({
+          error: "Error logging in."
+        });
       }
       res.json({
         success: true,
         message: "Logged in.",
       });
-      console.log("Logged in.")
-    })
+      console.log("Logged in.");
+    });
   })(req, res, next);
 });
 
-app.get("/session", async (req, res) => {
+app.get("/api/session", async (req, res) => {
   res.json({
     isAuthenticated: req.isAuthenticated(),
     user: req.user || null
@@ -350,7 +359,7 @@ app.get("/session", async (req, res) => {
 passport.use(
   new Strategy(async function verify(username, password, cb) {
     try {
-      const response = await db.query("SELECT password FROM users WHERE user_id = ($1)",
+      const response = await db.query("SELECT password FROM users WHERE user_id = $1",
         [username]
       );
       if (response.rows.length > 0) {
@@ -359,7 +368,7 @@ passport.use(
           return cb(null, username);
         } else {
           console.error("Password incorrect.");
-          return cb(null, false)
+          return cb(null, false);
         }
       } else {
         console.error("No user found.");

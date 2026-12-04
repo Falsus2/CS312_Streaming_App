@@ -20,7 +20,7 @@ function App() {
   
   async function checkSession() {
     try {
-      const response = await axios.get("/session");
+      const response = await axios.get("/api/session");
       setAuth(response.data.isAuthenticated);
     } catch (err) {
       console.log(err);

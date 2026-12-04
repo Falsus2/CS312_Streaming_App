@@ -25,7 +25,7 @@ function ReviewModal() {
       setShow(false);
       setRating(0);
     } catch(err) {
-      setError("Failed to create review.");
+      setError(err.response?.data.error || "An error occured.");
     }
   }
 
