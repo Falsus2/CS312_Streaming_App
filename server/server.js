@@ -282,6 +282,57 @@ app.get("/api/reviews/:mediaType/:tmdbId", async (req, res) => {
   }
 });
 
+// Profile Bio
+
+app.get("/api/bio/reviews", reqAuth, async (req, res) => {
+  // Get reviews for an account
+  try {
+    const response = await db.query("SELECT * FROM reviews WHERE reviewer_id = $1",
+      [req.user]
+    );
+    res.json(response.rows);
+  } catch (err) {
+    res.status(500).json({
+      error: "Failed to fetch reviews."
+    });
+    console.error(err);
+  }
+});
+
+app.get("/api/bio", reqAuth, async (req, res) => {
+  // Get bio
+  try {
+    const response = await db.query("SELECT name, fav_movie, fav_genre FROM users WHERE user_id = $1",
+      [req.user]
+    );
+    res.json(response.rows);
+  } catch (err) {
+    res.status(500).json({
+      error: "Failed to get bio."
+    });
+    console.error(err);
+  }
+});
+
+app.patch("/api/bio", reqAuth, async (req, res) => {
+  // Update bio
+  const { name, fav_movie, fav_genre } = req.body;
+
+  try {
+    await db.query("UPDATE users SET name = $1, fav_movie = $2, fav_genre = $3 WHERE user_id = $4",
+      [name, fav_movie, fav_genre, req.user]
+    );
+    res.json({
+      message: "Successfully updated bio."
+    });
+  } catch (err) {
+    res.status(500).json({
+      error: "Failed to update bio."
+    });
+    console.error(err);
+  }
+});
+
 // Account functionality
 
 app.post("/api/signup", async (req, res) => {
@@ -303,7 +354,6 @@ app.post("/api/signup", async (req, res) => {
         });
       }
       res.json({
-        success: true,
         message: "Created new user."
       });
     });
@@ -338,8 +388,7 @@ app.post("/api/login", function(req, res, next) {
         });
       }
       res.json({
-        success: true,
-        message: "Logged in.",
+        message: "Logged in."
       });
       console.log("Logged in.");
     });
