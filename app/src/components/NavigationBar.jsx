@@ -21,8 +21,7 @@ function NavigationBar(props){
                     <Nav.Link as={Link} to="/">Home</Nav.Link>
                     <Nav.Link as={Link} to="/">Profile</Nav.Link>
                     <Form className="d-flex" onSubmit={props.searchClick}>
-                        <Button variant="outline-success" type="Submit">
-                            Search</Button>
+                        <Button variant="outline-success" type="Submit">Search</Button>
                     </Form>
                 </Nav>
                 

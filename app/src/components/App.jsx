@@ -17,6 +17,7 @@ function App() {
 
   const [auth, setAuth] = useState({});
   const [loading, setLoading] = useState(true);
+  const [sortVar, setSortVar] = useState()
   
   async function checkSession() {
     try {
@@ -45,6 +46,19 @@ function App() {
     setSearchModal(false);
   }
 
+  //Sort functions
+  function sortAZ(){
+    setSortVar("A-Z");
+  }
+
+  function sortZA(){
+    setSortVar("Z-A");
+  }
+
+  function defaultSort(){
+    setSortVar();
+  }
+
   if (loading) {
     return <LoadingSpinner />
   }
@@ -61,7 +75,7 @@ function App() {
 
   return (
     <div className="d-flex">
-      <Sidebar />
+      <Sidebar sortAZ={sortAZ} sortZA={sortZA} defaultSort={defaultSort}/>
       <div className = "d-flex flex-column min-vh-100 main">
         <main className = "flex-shrink-0">
           <NavigationBar searchClick={handleModalOpen} />
@@ -76,23 +90,27 @@ function App() {
                   title="Popular Movies" 
                   endpoint="/api/movies/popular"
                   mediaType="movie"
+                  sortVar = {sortVar}
                 />
                 
                 <MediaData
                   title="Popular TV" 
                   endpoint="/api/tv/popular"
                   mediaType="tv"
+                  sortVar = {sortVar}
                 />
                 <MediaData
                   title="Trending Movies"
                   endpoint="/api/movies/trending"
                   mediaType="movie"
+                  sortVar = {sortVar}
                 />
 
                 <MediaData 
                   title="Trending TV"
                   endpoint="/api/tv/trending"
                   mediaType="tv"
+                  sortVar = {sortVar}
                 />
               </div>
             } />

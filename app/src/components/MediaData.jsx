@@ -2,20 +2,26 @@ import {useState, useEffect} from "react";
 import axios from "axios";
 import MediaList from "./MediaList";
 
-function MediaData({title, endpoint, mediaType}) {
+function MediaData({title, endpoint, mediaType, sortVar}) {
     const [mediaItems, setMediaItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [isSorted, setIsSorted] = useState(false);
 
     useEffect(() => {
         const fetchMediaData = async () => {
-            
             setLoading(true);
             setError(null);
-
             try{
+                setIsSorted(false);
                 const response = await axios.get(endpoint);
                 setMediaItems(response.data.results);
+                // console.log(response.data.results);
+                // if(sortVar !== undefined){
+                //     sortArray();
+                // }
+                // console.log(sortVar)
+                // console.log(mediaItems)
             } catch (err) {
                 console.error(err);
                 setError("Failed to load media!");
@@ -25,11 +31,76 @@ function MediaData({title, endpoint, mediaType}) {
         };
 
         fetchMediaData()
-    }, [endpoint]);
+    }, [endpoint, sortVar]);
+    
+    
+    //useEffect for sorting the items if the sortVar props has a value passed through
+    useEffect(() =>{
+        const checkSort = () =>{
+            if((isSorted === false) && (sortVar !== undefined) && (mediaItems.length !== 0)){
+                let tempSortedArray = mediaItems;
+                console.log("In sort func");
+                console.log(tempSortedArray)
+                if(tempSortedArray.length !== 0){
+                    switch (sortVar){
+                        case "A-Z":
+                            tempSortedArray.sort((a, b) => {
+                                let titleA = "";
+                                let titleB = "";
+                                if (a.title === undefined){
+                                    titleA = (a.name.toUpperCase());
+                                    titleB = (b.name.toUpperCase());
+                                } else {
+                                    titleA = (a.title.toUpperCase());
+                                    titleB = (b.title.toUpperCase());
+                                }
+                                
+                                if (titleA < titleB) {
+                                    return -1;
+                                }
+                                if (titleA > titleB) {
+                                    return 1;
+                                }
+                                return 0;
+                            });
+                            console.log(tempSortedArray)
+                            break;
+                        case "Z-A":
+                            tempSortedArray.sort((a, b) => {
+                                let titleA = "";
+                                let titleB = "";
+                                if (a.title === undefined){
+                                    titleA = (a.name.toUpperCase());
+                                    titleB = (b.name.toUpperCase());
+                                } else {
+                                    titleA = (a.title.toUpperCase());
+                                    titleB = (b.title.toUpperCase());
+                                }
+                                if (titleA > titleB) {
+                                    return -1;
+                                }
+                                if (titleA < titleB) {
+                                    return 1;
+                                }
+                                return 0;
+                            });
+                            break;
+                        default:
+                            break;
+                    }
+                }
+                setIsSorted(true);
+                setMediaItems(tempSortedArray);
+            }
+        }
+        
+        checkSort();
+    }, [mediaItems]);
+    
     return(
         <section>
             <h2>{title}</h2>
-
+            
             {loading ? (
                 <p>Loading media....</p>
             ) : error ? (

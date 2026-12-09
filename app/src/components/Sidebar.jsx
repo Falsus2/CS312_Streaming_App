@@ -1,6 +1,6 @@
-import { Container, Row, Col, Stack, Image, Nav, NavLink } from "react-bootstrap"
+import { Container, Row, Col, Stack, Image, Nav, NavLink, Button } from "react-bootstrap"
 
-function Sidebar(){
+function Sidebar(props){
 
     return (
         <div className="col-auto bg-dark sideBarDiv">
@@ -20,8 +20,9 @@ function Sidebar(){
                 <li>Dwayne Johnson</li>
                 <li>Jenna Ortega</li>
             </ul> <br />
-            <h3>A-Z</h3> <br />
-            <h3>Z-A</h3>
+            <Button variant="outline-success" onClick={props.sortAZ}>A-Z</Button>
+            <Button variant="outline-success" onClick={props.sortZA}>Z-A</Button><br /><br />
+            <Button variant="outline-success" onClick={props.defaultSort}>Default</Button>
         </div>
   )
 }
