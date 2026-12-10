@@ -16,12 +16,6 @@ function MediaData({title, endpoint, mediaType, sortVar}) {
                 setIsSorted(false);
                 const response = await axios.get(endpoint);
                 setMediaItems(response.data.results);
-                // console.log(response.data.results);
-                // if(sortVar !== undefined){
-                //     sortArray();
-                // }
-                // console.log(sortVar)
-                // console.log(mediaItems)
             } catch (err) {
                 console.error(err);
                 setError("Failed to load media!");
@@ -39,8 +33,8 @@ function MediaData({title, endpoint, mediaType, sortVar}) {
         const checkSort = () =>{
             if((isSorted === false) && (sortVar !== undefined) && (mediaItems.length !== 0)){
                 let tempSortedArray = mediaItems;
-                console.log("In sort func");
-                console.log(tempSortedArray)
+                console.log("Before sort");
+                console.log(tempSortedArray);
                 if(tempSortedArray.length !== 0){
                     switch (sortVar){
                         case "A-Z":
@@ -85,10 +79,59 @@ function MediaData({title, endpoint, mediaType, sortVar}) {
                                 return 0;
                             });
                             break;
+                        case "Drama":
+                            tempSortedArray = tempSortedArray.filter(function (item){ 
+                                    console.log(item.genre_ids);
+                                    let returnVar = false
+                                    item.genre_ids.forEach(element => {
+                                        if(element === 18){
+                                            returnVar = true;
+                                        }
+                                    });
+                                    return returnVar;
+                                }   
+                            );
+                            break;
+                        case "Action":
+                            tempSortedArray = tempSortedArray.filter(function (item){
+                                let returnVar = false; 
+                                item.genre_ids.forEach(element => {
+                                    if((element === 28) || (element === 10759)){
+                                        returnVar = true;
+                                    }
+                                });                                                              
+                                return returnVar;
+                            });
+                            break;
+                        case "Animation":
+                            tempSortedArray = tempSortedArray.filter(function (item){
+                                let returnVar = false; 
+                                item.genre_ids.forEach(element => {
+                                    if(element === 16){
+                                        returnVar = true;
+                                    }
+                                });                                                              
+                                return returnVar;
+                            });
+                            break;
+                        case "Comedy":
+                            tempSortedArray = tempSortedArray.filter(function (item){
+                                let returnVar = false; 
+                                item.genre_ids.forEach(element => {
+                                    if(element === 35){
+                                        returnVar = true;
+                                    }
+                                });                                                              
+                                return returnVar;
+                            });
+                            break;
                         default:
                             break;
                     }
                 }
+                console.log(sortVar);
+                console.log("After sort");
+                console.log(tempSortedArray);
                 setIsSorted(true);
                 setMediaItems(tempSortedArray);
             }
@@ -96,6 +139,10 @@ function MediaData({title, endpoint, mediaType, sortVar}) {
         
         checkSort();
     }, [mediaItems]);
+
+    function filterByGenre(array, genreID){
+
+    }
     
     return(
         <section>

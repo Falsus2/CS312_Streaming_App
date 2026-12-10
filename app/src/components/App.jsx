@@ -12,6 +12,7 @@ import Sidebar from "./Sidebar";
 import LoadingSpinner from "./LoadingSpinner";
 import MediaDetails from "./MediaDetails"; 
 import SearchModal from "./SearchModal";
+import ProfilePage from "./ProfilePage";
 
 function App() {
 
@@ -58,7 +59,23 @@ function App() {
   function defaultSort(){
     setSortVar();
   }
+  
+  function sortDrama(){
+    setSortVar("Drama");
+  }
 
+  function sortAction(){
+    setSortVar("Action");
+  }
+
+  function sortAnimation(){
+    setSortVar("Animation");
+  }
+
+  function sortComedy(){
+    setSortVar("Comedy");
+  }
+  /////////////////////////
   if (loading) {
     return <LoadingSpinner />
   }
@@ -75,7 +92,9 @@ function App() {
 
   return (
     <div className="d-flex">
-      <Sidebar sortAZ={sortAZ} sortZA={sortZA} defaultSort={defaultSort}/>
+      <Sidebar sortAZ={sortAZ} sortZA={sortZA} 
+        defaultSort={defaultSort} sortDrama={sortDrama} sortAction={sortAction} 
+        sortAnimation={sortAnimation} sortComedy={sortComedy}/>
       <div className = "d-flex flex-column min-vh-100 main">
         <main className = "flex-shrink-0">
           <NavigationBar searchClick={handleModalOpen} />
@@ -115,6 +134,7 @@ function App() {
               </div>
             } />
               <Route path="/:mediaType/:id" element={<MediaDetails />} />
+              <Route path="/profile" element={<ProfilePage />} />
             </Routes>
         </main>
         

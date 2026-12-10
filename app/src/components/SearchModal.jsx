@@ -7,7 +7,7 @@ import SearchBox from './SearchBox';
 function SearchModal(props) {
 
   const [userInput, setUserInput] = useState("");
-  const [movieArray, setMovieArray] = useState([{}]);
+  const [movieArray, setMovieArray] = useState();
 
   async function handleInputChange (event){
     const newInput = event.target.value;
@@ -40,7 +40,7 @@ function SearchModal(props) {
           <input type="text" value={userInput} onChange={handleInputChange}></input>
         </Modal.Header>
         <Modal.Body>
-            {movieArray.map((movie)=>{
+            {movieArray && movieArray.map((movie)=>{
                 return(<SearchBox title={movie.title || movie.name} dateReleased={movie.first_air_date} mediaType={movie.media_type} id={movie.id} linkClick={props.modalClose}/>)
             })}
         </Modal.Body>
