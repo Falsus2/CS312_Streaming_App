@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import axios from "axios";
 import ReviewCard from "./ReviewCard";
 
@@ -27,7 +27,7 @@ function ReviewList() {
     <div className="media-list d-flex flex-wrap">
       {reviews.map((review) => (
         <article key={review.id}>
-          <ReviewCard review={review}/>
+          <ReviewCard review={review} showUser />
         </article>
       ))}
     </div>

@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Rating } from "react-simple-star-rating";
 import axios from "axios";
 import ErrorPopup from "./ErrorPopup";
@@ -58,7 +58,7 @@ function ReviewModal() {
                 </div>
                 <div className="form-group text-center">
                   <label htmlFor="review">Thoughts?</label>
-                  <textarea className="form-control" id="review" rows="3" required></textarea>
+                  <textarea className="form-control" id="review" rows="3"></textarea>
                 </div>
               </div>
               <div className="modal-footer">

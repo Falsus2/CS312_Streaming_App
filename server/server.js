@@ -200,13 +200,43 @@ app.get("/api/details/:mediaType/:id", async (req, res) => {
 
 // Review functionality
 
+// Provide title information from api
+async function getTitle(mediaType, id) {
+
+  if (mediaType !== "movie" && mediaType !== "tv") {
+    return res.status(400).json({ error: "Invalid Media Type!" });
+  }
+
+  if (!/^\d+$/.test(id)) {
+    return res.status(400).json({ error: "Invalid Media ID!"});
+  }
+
+  try {
+    const response = await axios.get(
+      `https://api.themoviedb.org/3/${mediaType}/${id}`,
+      { params: { api_key: process.env.TMDB_API_KEY } }
+    );
+    return response.data.title || response.data.name;
+  } catch (err) {
+    console.error(err.message);
+    return null;
+  }
+}
+
 app.post("/api/reviews", reqAuth, async (req, res) => {
   // Create a review
   const { tmdb_id, media_type, rating, review } = req.body;
 
   try {
-    await db.query("INSERT INTO reviews (reviewer_id, tmdb_id, media_type, rating, review) VALUES ($1, $2, $3, $4, $5)",
-      [req.user, tmdb_id, media_type, rating, review]
+    const title = await getTitle(media_type, tmdb_id);
+    if (!title) {
+      return res.status(400).json({
+        error: "Could not find title."
+      });
+    }
+
+    await db.query("INSERT INTO reviews (reviewer_id, tmdb_id, title, media_type, rating, review) VALUES ($1, $2, $3, $4, $5, $6)",
+      [req.user, tmdb_id, title, media_type, rating, review]
     );
     console.log("Created new review.");
     res.json({
@@ -284,28 +314,21 @@ app.get("/api/reviews/:mediaType/:tmdbId", async (req, res) => {
 
 // Profile Bio
 
-app.get("/api/bio/reviews", reqAuth, async (req, res) => {
-  // Get reviews for an account
-  try {
-    const response = await db.query("SELECT * FROM reviews WHERE reviewer_id = $1",
-      [req.user]
-    );
-    res.json(response.rows);
-  } catch (err) {
-    res.status(500).json({
-      error: "Failed to fetch reviews."
-    });
-    console.error(err);
-  }
-});
-
 app.get("/api/bio", reqAuth, async (req, res) => {
   // Get bio
   try {
-    const response = await db.query("SELECT name, fav_movie, fav_genre FROM users WHERE user_id = $1",
-      [req.user]
-    );
-    res.json(response.rows);
+    const [bioResponse, reviewResponse] = await Promise.all([
+      db.query("SELECT name, fav_movie, fav_genre FROM users WHERE user_id = $1",
+        [req.user]
+      ),
+      db.query("SELECT * FROM reviews WHERE reviewer_id = $1",
+        [req.user]
+      ),
+    ]);
+    res.json({
+      bio: bioResponse.rows[0],
+      reviews: reviewResponse.rows
+    });
   } catch (err) {
     res.status(500).json({
       error: "Failed to get bio."

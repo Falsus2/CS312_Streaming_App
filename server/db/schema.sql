@@ -11,6 +11,7 @@ CREATE TABLE reviews (
 	id SERIAL PRIMARY KEY, 
 	reviewer_id VARCHAR(255) NOT NULL,
 	TMDB_id INTEGER NOT NULL,
+	title VARCHAR(255) NOT NULL,
 	media_type VARCHAR(5) NOT NULL CHECK (media_type IN ('movie', 'tv')),
 	rating NUMERIC(2,1) NOT NULL CHECK (rating >= 0 AND rating <= 5),
 	review TEXT,
