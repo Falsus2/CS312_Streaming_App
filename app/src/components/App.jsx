@@ -25,7 +25,7 @@ function App() {
       const response = await axios.get("/api/session");
       setAuth(response.data.isAuthenticated);
     } catch (err) {
-      console.log(err);
+      console.error(err);
       setAuth(false);
     } finally {
       setLoading(false);

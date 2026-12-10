@@ -341,7 +341,7 @@ app.post("/api/signup", async (req, res) => {
   try {
     const hashedPassword = await argon2.hash(password);
 
-    await db.query("INSERT INTO users VALUES ($1, $2, $3, $4)",
+    await db.query("INSERT INTO users (user_id, password, name, email) VALUES ($1, $2, $3, $4)",
       [username, hashedPassword, name, email]
     );
     console.log("Created new user.");

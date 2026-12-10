@@ -13,7 +13,6 @@ function ReviewList() {
         tmdbId: id,
         mediaType: mediaType
       });
-      console.log(response.data);
       setReviews(response.data);
     } catch(err) {
       console.error(err);
