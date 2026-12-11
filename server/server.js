@@ -259,6 +259,7 @@ app.patch("/api/reviews/:id", reqAuth, reqOwnership, async (req, res) => {
     await db.query("UPDATE reviews SET rating = $1, review = $2 WHERE id = $3",
       [rating, review, id]
     );
+    console.log("Edited review with id", id);
     res.json({
       message: "Successfully edited review."
     });
@@ -278,6 +279,7 @@ app.delete("/api/reviews/:id", reqAuth, reqOwnership, async (req, res) => {
     await db.query("DELETE FROM reviews where id = $1",
       [id]
     );
+    console.log("Deleted review with id", id);
     res.json({
       message: "Successfully deleted review."
     });
@@ -345,6 +347,7 @@ app.patch("/api/bio", reqAuth, async (req, res) => {
     await db.query("UPDATE users SET name = $1, fav_movie = $2, fav_genre = $3 WHERE user_id = $4",
       [name, fav_movie, fav_genre, req.user]
     );
+    console.log("Updated bio for user", req.user);
     res.json({
       message: "Successfully updated bio."
     });
